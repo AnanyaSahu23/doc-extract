@@ -1,7 +1,6 @@
-format of csv:
-complete file name,
-agreement value in rupees,
-start and end date : dd.mm.yyyy,
-notice period in no. of days,
-party 1 name,
-party 2 name
+google-genai
+python-dotenv
+pydantic
+fastapi
+uvicorn
+docx2python
