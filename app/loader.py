@@ -4,7 +4,6 @@ from docx2python import docx2python
 
 
 def load_document(path):
-    """Return (bytes, MIME type) for a PNG or DOCX file."""
     document_path = Path(path)
     if not document_path.is_file():
         raise FileNotFoundError(f"Document not found: {document_path}")

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agreement reader</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#eef1f4; --sheet:#fff; --ink:#17263d; --muted:#5b687a; --line:#cfd6df; --mark:#ffe66b; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121a26; --sheet:#1b2636; --ink:#e8eef6; --muted:#9dabbe; --line:#34435a; --mark:#6b5a00; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Public Sans", system-ui, sans-serif; }
+  main { max-width:44rem; margin:0 auto; padding:3rem 1rem; }
+  h1 { font:600 2.2rem/1.2 "Source Serif 4", Georgia, serif; margin:0 0 .25rem; }
+  p { color:var(--muted); margin:0 0 1.5rem; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:8px; padding:2rem 1rem; text-align:center; cursor:pointer; }
+  .drop.over, .drop:focus-within { border-color:var(--ink); }
+  .drop input { position:absolute; opacity:0; width:1px; height:1px; }
+  #status { min-height:1.5rem; margin:1rem 0; }
+  dl { background:var(--sheet); border:1px solid var(--line); margin:0; padding:.5rem 1.5rem; }
+  .row { display:grid; grid-template-columns:11rem 1fr; gap:1rem; padding:.9rem 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border:0; }
+  dt { color:var(--muted); }
+  dd { margin:0; font:600 1.15rem "Source Serif 4", Georgia, serif; overflow-wrap:anywhere; }
+  dd span { background:linear-gradient(transparent 45%, var(--mark) 45%); }
+  dd.empty { font-weight:400; color:var(--muted); }
+  @media (max-width:32rem) { .row { grid-template-columns:1fr; gap:.2rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agreement reader</h1>
+  <p>Upload a rental agreement to pull out its key terms.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".png,.docx">
+    <strong>Choose a file</strong> or drop it here (.png or .docx)
+  </label>
+  <div id="status" role="status"></div>
+  <dl id="result" hidden></dl>
+</main>
+<script>
+const FIELDS = {
+  agreement_value: "Agreement value", start_date: "Start date", end_date: "End date",
+  renewal_notice: "Renewal notice (days)", party_one: "Party one", party_two: "Party two"
+};
+const drop = document.getElementById("drop");
+const input = document.getElementById("file");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+let busy = false;
+
+async function read(file) {
+  if (!file || busy) return;
+  busy = true;
+  result.hidden = true;
+  status.textContent = `Reading ${file.name}…`;
+  const body = new FormData();
+  body.append("file", file);
+  try {
+    const response = await fetch("/extract", { method: "POST", body });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Extraction failed.");
+    result.replaceChildren(...Object.entries(FIELDS).map(([key, label]) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      if (data[key] === null || data[key] === "") {
+        dd.className = "empty";
+        dd.textContent = "Not found";
+      } else {
+        const mark = document.createElement("span");
+        mark.textContent = data[key];
+        dd.append(mark);
+      }
+      row.append(dt, dd);
+      return row;
+    }));
+    result.hidden = false;
+    status.textContent = `Results for ${file.name}`;
+  } catch (error) {
+    status.textContent = `Couldn’t read this file: ${error.message}`;
+  } finally {
+    busy = false;
+    input.value = "";
+  }
+}
+
+input.addEventListener("change", () => read(input.files[0]));
+["dragover", "dragleave", "drop"].forEach(type => drop.addEventListener(type, event => {
+  event.preventDefault();
+  drop.classList.toggle("over", type === "dragover");
+  if (type === "drop") read(event.dataTransfer.files[0]);
+}));
+</script>
+</body>
+</html>
