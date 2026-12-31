@@ -77,8 +77,17 @@ def main():
             time.sleep(PAUSE_SECONDS)
 
     args.output_csv.parent.mkdir(parents=True, exist_ok=True)
-    columns = ["file_name", *Agreement.model_fields, "error"]
+    columns = ["file_name", *Agreement.model_fields]
     dataframe = pd.DataFrame(rows, columns=columns, dtype=object)
+    dataframe.columns = [
+        "file name",
+        "Agreement Value",
+        "Agreement Start Date",
+        "Agreement End Date",
+        "Renewal Notice (Days)",
+        "Party One",
+        "Party Two",
+    ]
     dataframe.to_csv(args.output_csv, index=False)
 
 

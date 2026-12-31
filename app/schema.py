@@ -30,26 +30,21 @@ class Agreement(BaseModel):
     )
     renewal_notice: Optional[int] = Field(
         description=(
-            "The notice period required for renewal, expressed as an integer number "
-            "of days. Convert notice periods stated in months to days. Do not confuse "
-            "renewal notice with a separate termination notice. Return null if no "
-            "renewal notice is stated."
+            "Notice period in days that a party must give to renew, end or vacate "
+"the agreement, including a termination notice. Count one month as 30 days. "
+"Return null if no notice period is stated."
         ),
     )
     party_one: Optional[str] = Field(
         description=(
-            "The name of the first party as it appears in the agreement, normally "
-            "the lessor or owner. Preserve the name's exact spelling and punctuation, "
-            "and any title that is explicitly written (for example, MR.); do not add "
-            "a title or include an address."
+            "Name of the lessor or owner, spelled as in the document, without "
+"honorifics such as Mr., Mrs. or Prof., and without the address."
         ),
     )
     party_two: Optional[str] = Field(
         description=(
-            "The name of the second party as it appears in the agreement, normally "
-            "the lessee or tenant. Preserve the name's exact spelling and punctuation, "
-            "and any title that is explicitly written; do not add a title or include "
-            "an address."
+            "Name of the lessee or tenant, spelled as in the document, without "
+"honorifics such as Mr., Mrs. or Prof., and without the address."
         ),
     )
 

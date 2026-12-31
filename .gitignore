@@ -11,7 +11,7 @@ venv/
 
 # Dataset (remove this line only if you're allowed to share it)
 data/
-
+outputs/
 # Temporary files and cached model responses
 tmp/
 .cache/
